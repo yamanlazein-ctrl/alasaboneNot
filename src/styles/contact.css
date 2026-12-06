@@ -1,0 +1,621 @@
+/* ==========================================================================
+   Contact Us Section (تواصل معنا)
+   Architectural Charcoal (#0d0c0a) canvas with tactile dark-glass editorial
+   form card and the user's atmospheric vertical Holy Kaaba photograph.
+   ========================================================================== */
+
+.contact-section {
+  --contact-bg: var(--surface-contact);
+  --contact-card: linear-gradient(180deg, rgb(28 25 20 / .72), rgb(17 16 14 / .88));
+  --contact-input-bg: rgb(245 243 237 / .045);
+  --contact-input-focus: rgb(245 243 237 / .075);
+  --contact-border: rgb(245 243 237 / .12);
+  --contact-border-strong: rgb(245 243 237 / .26);
+  --contact-enter: 1;
+  --contact-parallax: 0px;
+
+  position: relative;
+  z-index: 6;
+  isolation: isolate;
+  margin-top: -1px;
+  color-scheme: dark;
+  color: var(--ivory);
+  background:
+    radial-gradient(ellipse 58% 44% at 18% 24%, rgb(210 194 107 / .055), transparent 70%),
+    var(--contact-bg);
+  overflow-x: clip;
+}
+
+.contact-shell {
+  width: min(91%, 1440px);
+  margin-inline: auto;
+  padding-block: clamp(72px, 8vw, 108px) clamp(80px, 8.5vw, 118px);
+}
+
+.contact-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+  gap: clamp(24px, 3.6vw, 48px);
+  align-items: stretch;
+}
+
+/* Once-only entrance */
+.contact-reveal {
+  opacity: 0;
+  transform: translate3d(0, 20px, 0);
+  transition:
+    opacity 680ms var(--ease-editorial),
+    transform 680ms var(--ease-editorial);
+  transition-delay: calc(var(--reveal-index, 0) * 90ms);
+}
+
+.contact-section[data-entered="true"] .contact-reveal {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* --------------------------------------------------------------------------
+   Right Column (RTL Start): Atmospheric Vertical Holy Kaaba Photography
+   -------------------------------------------------------------------------- */
+.contact-visual {
+  margin: 0;
+  display: flex;
+}
+
+.contact-photo-frame {
+  position: relative;
+  width: 100%;
+  min-height: 580px;
+  border-radius: 24px;
+  overflow: hidden;
+  background: #12100d;
+  border: 1px solid rgb(210 194 107 / .2);
+  box-shadow: 0 28px 68px -28px rgb(0 0 0 / .75);
+  clip-path: inset(calc(7% * (1 - var(--contact-enter, 1))) round 24px);
+  opacity: calc(.38 + .62 * var(--contact-enter, 1));
+}
+
+.contact-photo-frame img {
+  position: absolute;
+  inset: -14px 0;
+  width: 100%;
+  height: calc(100% + 28px);
+  object-fit: cover;
+  /* Keeps the Holy Kaaba and golden Hizam centered and luminous above the bottom bar */
+  object-position: 50% 42%;
+  transform: translate3d(0, var(--contact-parallax, 0px), 0)
+    scale(calc(1.06 - 0.06 * var(--contact-enter, 1)));
+}
+
+/* Clean atmospheric bottom scrim covering only the blurred foreground crowd */
+.contact-photo-scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      to top,
+      rgb(10 9 8 / .96) 0%,
+      rgb(10 9 8 / .78) 22%,
+      rgb(10 9 8 / .18) 44%,
+      transparent 60%
+    ),
+    linear-gradient(to bottom, rgb(10 9 8 / .34) 0%, transparent 22%);
+}
+
+.contact-photo-badge {
+  position: absolute;
+  inset: 20px 20px auto auto;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgb(17 16 14 / .64);
+  border: 1px solid rgb(245 243 237 / .18);
+  color: var(--luminous);
+  font-size: 12.5px;
+  font-weight: 500;
+  backdrop-filter: blur(12px);
+}
+
+.contact-photo-badge-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--gold);
+}
+
+.contact-photo-info {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 2;
+  padding: clamp(20px, 2.4vw, 28px);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.contact-info-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 20px;
+  padding-top: 16px;
+  border-top: 1px solid rgb(245 243 237 / .2);
+}
+
+.contact-info-item:first-child {
+  grid-column: 1 / -1;
+}
+
+.contact-info-label {
+  display: block;
+  color: var(--gold);
+  font-size: 12.5px;
+  font-weight: 600;
+  margin-bottom: 3px;
+}
+
+.contact-info-value {
+  display: inline-block;
+  color: var(--luminous);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.5;
+  transition: color var(--duration-micro) var(--ease-editorial);
+}
+
+/* --------------------------------------------------------------------------
+   Left Column (RTL End): Elevated Tactile Editorial Contact Card
+   -------------------------------------------------------------------------- */
+.contact-form-col {
+  display: flex;
+  flex-direction: column;
+}
+
+.contact-form-card {
+  flex: 1;
+  padding: clamp(24px, 3.2vw, 42px);
+  border-radius: 24px;
+  background: var(--contact-card);
+  border: 1px solid var(--contact-border);
+  box-shadow: 0 28px 68px -32px rgb(0 0 0 / .72);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.contact-header {
+  margin-bottom: clamp(22px, 2.6vw, 30px);
+}
+
+.contact-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--gold);
+  font-size: 13.5px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.contact-eyebrow::before {
+  content: "";
+  width: 24px;
+  height: 1.5px;
+  background: var(--gold-line);
+}
+
+.contact-header h2 {
+  color: var(--luminous);
+  font: 600 clamp(36px, 3.8vw, 54px)/1.16 var(--font-display);
+}
+
+.contact-lead {
+  margin-top: 8px;
+  color: var(--ivory-muted);
+  font-size: clamp(14.5px, 1.15vw, 16.5px);
+  line-height: 1.7;
+  max-width: 52ch;
+}
+
+.contact-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.contact-honeypot {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.contact-form-alert {
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 12px;
+  border: 1px solid rgb(210 194 107 / .42);
+  background: rgb(210 194 107 / .1);
+  color: var(--gold-soft);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.contact-field-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.contact-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.contact-label-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.contact-field label,
+.contact-field-legend {
+  color: var(--ivory-soft);
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+.contact-optional {
+  color: var(--ivory-muted);
+  font-weight: 400;
+  font-size: 12.5px;
+}
+
+.contact-char-count {
+  color: var(--ivory-muted);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Interactive Category Chips */
+.contact-category-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.contact-cat-chip {
+  min-height: 36px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid rgb(245 243 237 / .14);
+  background: rgb(245 243 237 / .035);
+  color: var(--ivory-soft);
+  font-size: 13px;
+  font-weight: 500;
+  transition:
+    background-color 220ms var(--ease-editorial),
+    border-color 220ms var(--ease-editorial),
+    color 220ms var(--ease-editorial),
+    transform 220ms var(--ease-editorial);
+}
+
+.contact-cat-chip.is-selected {
+  background: rgb(210 194 107 / .16);
+  border-color: var(--gold);
+  color: var(--gold-soft);
+}
+
+/* Tactile Rounded Input Containers */
+.contact-field input,
+.contact-field select,
+.contact-field textarea {
+  width: 100%;
+  background: var(--contact-input-bg);
+  border: 1px solid var(--contact-border);
+  border-radius: 13px;
+  color: var(--luminous);
+  font: inherit;
+  font-size: 15px;
+  padding: 12px 14px;
+  min-height: 48px;
+  transition:
+    border-color var(--duration-micro) var(--ease-editorial),
+    background-color var(--duration-micro) var(--ease-editorial),
+    box-shadow var(--duration-micro) var(--ease-editorial);
+}
+
+.contact-field input::placeholder,
+.contact-field textarea::placeholder {
+  color: rgb(245 243 237 / .38);
+}
+
+.contact-field textarea {
+  min-height: 112px;
+  resize: vertical;
+  line-height: 1.7;
+}
+
+.contact-field select {
+  appearance: none;
+  padding-inline-end: 34px;
+  cursor: pointer;
+}
+
+.contact-field select option {
+  background: #171511;
+  color: var(--ivory);
+}
+
+.contact-field input:focus-visible,
+.contact-field select:focus-visible,
+.contact-field textarea:focus-visible {
+  outline: none;
+  border-color: var(--gold);
+  background: var(--contact-input-focus);
+  box-shadow: 0 0 0 3px rgb(210 194 107 / .18);
+}
+
+.contact-field input[aria-invalid="true"],
+.contact-field textarea[aria-invalid="true"] {
+  border-color: var(--gold-soft);
+}
+
+.contact-char-bar {
+  display: block;
+  height: 2px;
+  border-radius: 999px;
+  background: rgb(245 243 237 / .08);
+  overflow: hidden;
+}
+
+.contact-char-bar i {
+  display: block;
+  height: 100%;
+  background: var(--gold);
+  transition: width 180ms var(--ease-editorial);
+}
+
+/* Phone + Country Dialing-Code Row */
+.contact-phone-row {
+  display: grid;
+  grid-template-columns: minmax(156px, 0.45fr) minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+}
+
+.contact-dial-wrap {
+  position: relative;
+}
+
+.contact-dial-wrap svg {
+  position: absolute;
+  inset-inline-end: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 15px;
+  height: 15px;
+  color: var(--ivory-muted);
+  pointer-events: none;
+}
+
+.contact-error {
+  margin: 0;
+  color: var(--gold-soft);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.contact-submit-row {
+  margin-top: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 20px;
+}
+
+.contact-submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 50px;
+  padding: 11px 30px;
+  border-radius: 999px;
+  background: var(--gold);
+  color: #11100e;
+  font-size: 15.5px;
+  font-weight: 600;
+  box-shadow: 0 14px 32px -14px rgb(210 194 107 / .55);
+  transition:
+    background-color var(--duration-micro) var(--ease-editorial),
+    transform var(--duration-micro) var(--ease-editorial),
+    box-shadow var(--duration-micro) var(--ease-editorial);
+}
+
+.contact-submit svg {
+  width: 18px;
+  height: 18px;
+  transition: transform var(--duration-micro) var(--ease-editorial);
+}
+
+.contact-submit:active {
+  transform: scale(.97);
+}
+
+.contact-submit:disabled {
+  opacity: .68;
+  cursor: wait;
+}
+
+.contact-privacy-note {
+  color: var(--ivory-muted);
+  font-size: 13px;
+  line-height: 1.55;
+  max-width: 34ch;
+}
+
+/* Confirmation State */
+.contact-success {
+  padding: clamp(28px, 3.6vw, 40px);
+  border-radius: 18px;
+  border: 1px solid var(--gold-line);
+  background: rgb(210 194 107 / .06);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.contact-success-mark {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid var(--gold-line);
+  display: grid;
+  place-items: center;
+}
+
+.contact-diamond {
+  width: 8px;
+  height: 8px;
+  background: var(--gold);
+  transform: rotate(45deg);
+}
+
+.contact-success h3 {
+  margin: 0;
+  color: var(--luminous);
+  font: 600 28px/1.3 var(--font-display);
+}
+
+.contact-success p {
+  color: var(--ivory-soft);
+  font-size: 15.5px;
+  line-height: 1.75;
+}
+
+.contact-ref-pill {
+  padding: 5px 14px;
+  border-radius: 999px;
+  border: 1px solid rgb(210 194 107 / .32);
+  background: rgb(17 16 14 / .55);
+  color: var(--gold-soft);
+  font-size: 13.5px !important;
+}
+
+.contact-secondary-btn {
+  margin-top: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 22px;
+  border-radius: 999px;
+  border: 1px solid var(--contact-border-strong);
+  color: var(--ivory);
+  font-size: 14.5px;
+  font-weight: 500;
+  transition:
+    border-color var(--duration-micro) var(--ease-editorial),
+    color var(--duration-micro) var(--ease-editorial),
+    background-color var(--duration-micro) var(--ease-editorial);
+}
+
+/* Hover */
+@media (hover: hover) and (pointer: fine) {
+  .contact-cat-chip:hover {
+    border-color: var(--gold-line);
+    color: var(--luminous);
+  }
+
+  .contact-submit:hover {
+    background: var(--gold-soft);
+    transform: translateY(-1px);
+    box-shadow: 0 18px 38px -14px rgb(210 194 107 / .68);
+  }
+
+  .contact-submit:hover svg {
+    transform: translateX(-3px);
+  }
+
+  .contact-secondary-btn:hover {
+    border-color: var(--gold-line);
+    color: var(--gold-soft);
+    background: rgb(245 243 237 / .05);
+  }
+
+  .contact-info-value[href]:hover {
+    color: var(--gold-soft);
+  }
+}
+
+/* Tablet */
+@media (max-width: 1023px) {
+  .contact-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+
+  .contact-photo-frame {
+    min-height: 420px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 767px) {
+  .contact-shell {
+    width: calc(100% - 32px);
+    padding-block: 56px 68px;
+  }
+
+  .contact-photo-frame {
+    min-height: 380px;
+    border-radius: 18px;
+    clip-path: none;
+    opacity: 1;
+  }
+
+  .contact-form-card {
+    padding: 22px 18px;
+    border-radius: 18px;
+  }
+
+  .contact-field-pair,
+  .contact-phone-row,
+  .contact-info-list {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .contact-submit {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contact-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .contact-photo-frame {
+    clip-path: none;
+    opacity: 1;
+  }
+
+  .contact-photo-frame img {
+    transform: none;
+  }
+}
