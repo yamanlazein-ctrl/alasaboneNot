@@ -1,13 +1,12 @@
 import {
-  useEffect,
   useId,
   useImperativeHandle,
   useRef,
   useState,
-  type CSSProperties,
   type FormEvent,
   type Ref,
 } from 'react';
+import Image from 'next/image';
 import {
   contactCategories,
   contactInfo,
@@ -17,18 +16,23 @@ import {
   type ContactCategory,
   type ContactValidationErrors,
 } from '../lib/contact';
-import { clamp01, scrollProgress, type SectionBounds, setScrollProperty } from '../lib/scroll-progress';
+import { scrollProgress, type SectionBounds, setScrollProperty } from '../lib/scroll-progress';
 import { Icon } from './icon';
 
 export type ContactFrame = {
   update(viewport: number, reduced: boolean, bounds: SectionBounds): boolean;
 };
 
-const KAABA_PHOTO_SRC = '/assets/aistudio/dc9544f3cd994921ce2446a46cad801c_c7c97fb6.jpg';
+const KAABA_PHOTO = {
+  src: '/images/kaaba.jpg',
+  width: 1600,
+  height: 1067,
+} as const;
 
 export function ContactSection({ ref }: { ref: Ref<ContactFrame> }) {
   const sectionRef = useRef<HTMLElement>(null);
-  const photoFrame = useRef<HTMLDivElement>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const launchRef = useRef<HTMLButtonElement>(null);
   const nameId = useId();
   const emailId = useId();
   const codeId = useId();
@@ -36,7 +40,6 @@ export function ContactSection({ ref }: { ref: Ref<ContactFrame> }) {
   const messageId = useId();
   const honeypotId = useId();
 
-  const [entered, setEntered] = useState(false);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [dialCode, setDialCode] = useState(countryDialCodes[0].dial);
@@ -49,49 +52,29 @@ export function ContactSection({ ref }: { ref: Ref<ContactFrame> }) {
   const [submitError, setSubmitError] = useState('');
   const [submittedRef, setSubmittedRef] = useState<string | null>(null);
 
-  // Once-only staggered reveal observer
-  useEffect(() => {
-    const node = sectionRef.current;
-    if (!node) return;
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced || typeof IntersectionObserver === 'undefined') {
-      setEntered(true);
-      return;
-    }
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setEntered(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.12 },
-    );
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, []);
-
-  // Scroll-scrubbed Kaaba reveal & restrained parallax synced to shared rAF loop
   useImperativeHandle(
     ref,
     () => ({
       update(viewport, reduced, bounds) {
         const el = sectionRef.current;
         if (!el) return false;
-        const rect = bounds;
-        const exposure = (viewport - rect.top) / Math.max(1, viewport);
-        const reveal = reduced ? 1 : scrollProgress(exposure, 0.05, 0.52);
-        const travel = clamp01((viewport - rect.top) / Math.max(1, viewport + rect.height));
-        const parallax = reduced ? 0 : (travel - 0.5) * -18;
-
-        setScrollProperty(photoFrame.current, '--contact-enter', String(reveal));
-        setScrollProperty(photoFrame.current, '--contact-parallax', `${parallax.toFixed(2)}px`);
-
-        return rect.top < Math.min(112, viewport * 0.18);
+        const exposure = (viewport - bounds.top) / Math.max(1, viewport);
+        setScrollProperty(el, '--contact-enter', String(reduced ? 1 : scrollProgress(exposure, 0.04, 0.36)));
+        return bounds.top < Math.min(112, viewport * 0.18);
       },
     }),
     [],
   );
+
+  function openDialog() {
+    const dialog = dialogRef.current;
+    if (dialog && !dialog.open) dialog.showModal();
+  }
+
+  function closeDialog() {
+    dialogRef.current?.close();
+    launchRef.current?.focus();
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -156,8 +139,8 @@ export function ContactSection({ ref }: { ref: Ref<ContactFrame> }) {
     setSubmittedRef(null);
   }
 
-  const hasDirectContact = Boolean(contactInfo.emailValue || contactInfo.phoneValue);
   const charPercent = Math.min(100, Math.round((message.length / MAX_CONTACT_MESSAGE_LENGTH) * 100));
+  const hasDirectContact = Boolean(contactInfo.emailValue || contactInfo.phoneValue);
 
   return (
     <section
@@ -165,281 +148,254 @@ export function ContactSection({ ref }: { ref: Ref<ContactFrame> }) {
       ref={sectionRef}
       dir="rtl"
       lang="ar"
-      className="contact-section"
-      data-entered={entered ? 'true' : 'false'}
+      className="contact-stage"
       aria-labelledby="contact-title"
     >
-      <div className="contact-shell">
-        <div className="contact-grid">
-          {/* RTL Column 1 (Right Side): Vertical Atmospheric Holy Kaaba Photography */}
-          <figure className="contact-visual" aria-label="الكعبة المشرفة في المسجد الحرام ومعلومات التواصل">
-            <div className="contact-photo-frame" ref={photoFrame}>
-              <img
-                src={KAABA_PHOTO_SRC}
-                alt="الكعبة المشرفة في المسجد الحرام بمكة المكرمة"
-                width={736}
-                height={1308}
-                loading="lazy"
-                decoding="async"
-              />
-              <div className="contact-photo-scrim" aria-hidden="true" />
+      <div className="contact-stage-media">
+        <Image
+          className="contact-stage-photo"
+          src={KAABA_PHOTO.src}
+          alt="الكعبة المشرفة في المسجد الحرام بمكة المكرمة"
+          width={KAABA_PHOTO.width}
+          height={KAABA_PHOTO.height}
+          sizes="100vw"
+        />
+      </div>
+      <div className="contact-stage-scrim" aria-hidden="true" />
 
-              <div className="contact-photo-badge">
-                <span className="contact-photo-badge-dot" aria-hidden="true" />
-                <span>المسجد الحرام · مكة المكرمة</span>
+      <div className="contact-stage-copy">
+        <h2 id="contact-title">لنبقِ هذا الإرث العلمي حيّاً للأجيال القادمة</h2>
+        <p>هل واجهت خطأ في الأرشيف أو لديك ملاحظة أو مساهمة؟ يسعدنا تواصلك معنا.</p>
+        <p className="contact-credit">{contactInfo.photoCredit}</p>
+      </div>
+
+      <button
+        ref={launchRef}
+        type="button"
+        className="contact-launch"
+        aria-haspopup="dialog"
+        onClick={openDialog}
+      >
+        <span className="contact-launch-label">تواصل معنا</span>
+        <Icon name="arrow" />
+      </button>
+
+      <dialog
+        ref={dialogRef}
+        className="contact-dialog"
+        aria-labelledby="contact-dialog-title"
+        onClick={(event) => {
+          if (event.currentTarget === event.target) closeDialog();
+        }}
+        onClose={() => launchRef.current?.focus()}
+      >
+        <div className="contact-dialog-panel">
+          <header className="contact-dialog-bar">
+            <h2 id="contact-dialog-title">تواصل معنا</h2>
+            <button type="button" className="contact-dialog-close" aria-label="إغلاق" onClick={closeDialog}>
+              <Icon name="close" />
+            </button>
+          </header>
+
+          {submittedRef !== null ? (
+            <div className="contact-success" role="status">
+              <span className="contact-success-mark" aria-hidden="true">
+                <span className="contact-diamond" />
+              </span>
+              <h3>شكرًا لتواصلك مع الأرشيف الرقمي</h3>
+              <p>
+                تم استلام رسالتك في تصنيف <strong>«{category}»</strong> بنجاح. سيتولى فريق الأرشيف مراجعتها
+                والتواصل معك عبر البريد <bdi dir="ltr">{email}</bdi>.
+              </p>
+              {submittedRef && (
+                <p className="contact-ref-pill">
+                  رقم المرجع: <bdi dir="ltr">{submittedRef}</bdi>
+                </p>
+              )}
+              <button type="button" className="contact-secondary-btn" onClick={resetForm}>
+                إرسال رسالة جديدة
+              </button>
+            </div>
+          ) : (
+            <form className="contact-form" noValidate onSubmit={handleSubmit}>
+              <div className="contact-honeypot" aria-hidden="true">
+                <label htmlFor={honeypotId}>الموقع الإلكتروني</label>
+                <input
+                  id={honeypotId}
+                  type="text"
+                  name="website"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={website}
+                  onChange={(event) => setWebsite(event.target.value)}
+                />
               </div>
 
-              <figcaption className="contact-photo-info">
-                <div className="contact-info-list">
-                  <div className="contact-info-item">
-                    <span className="contact-info-label">{contactInfo.locationLabel}</span>
-                    <span className="contact-info-value">{contactInfo.locationValue}</span>
+              {submitError && (
+                <p className="contact-form-alert" role="alert">
+                  {submitError}
+                </p>
+              )}
+
+              <div className="contact-field">
+                <span className="contact-field-legend" id="contact-category-legend">
+                  موضوع الرسالة
+                </span>
+                <div className="contact-category-chips" role="radiogroup" aria-labelledby="contact-category-legend">
+                  {contactCategories.map((item) => {
+                    const selected = category === item;
+                    return (
+                      <button
+                        key={item}
+                        type="button"
+                        role="radio"
+                        aria-checked={selected}
+                        disabled={submitting}
+                        className={`contact-cat-chip${selected ? ' is-selected' : ''}`}
+                        onClick={() => setCategory(item)}
+                      >
+                        {item}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="contact-field-pair">
+                <div className="contact-field">
+                  <label htmlFor={nameId}>الاسم الكامل</label>
+                  <input
+                    id={nameId}
+                    type="text"
+                    name="name"
+                    autoComplete="name"
+                    required
+                    disabled={submitting}
+                    placeholder="الاسم الثلاثي أو الكامل"
+                    value={name}
+                    aria-invalid={Boolean(errors.name)}
+                    onChange={(event) => {
+                      setName(event.target.value);
+                      if (errors.name) setErrors((prev) => ({ ...prev, name: undefined }));
+                    }}
+                  />
+                  {errors.name && <p className="contact-error" role="alert">{errors.name}</p>}
+                </div>
+
+                <div className="contact-field">
+                  <label htmlFor={emailId}>البريد الإلكتروني</label>
+                  <input
+                    id={emailId}
+                    type="email"
+                    name="email"
+                    autoComplete="email"
+                    dir="ltr"
+                    required
+                    disabled={submitting}
+                    placeholder="name@example.com"
+                    value={email}
+                    aria-invalid={Boolean(errors.email)}
+                    onChange={(event) => {
+                      setEmail(event.target.value);
+                      if (errors.email) setErrors((prev) => ({ ...prev, email: undefined }));
+                    }}
+                  />
+                  {errors.email && <p className="contact-error" role="alert">{errors.email}</p>}
+                </div>
+              </div>
+
+              <div className="contact-field">
+                <label htmlFor={phoneId}>
+                  رقم الهاتف <span className="contact-optional">(اختياري)</span>
+                </label>
+                <div className="contact-phone-row">
+                  <div className="contact-dial-wrap">
+                    <select
+                      id={codeId}
+                      aria-label="رمز الدولة"
+                      disabled={submitting}
+                      value={dialCode}
+                      onChange={(event) => setDialCode(event.target.value)}
+                    >
+                      {countryDialCodes.map((country) => (
+                        <option key={country.iso} value={country.dial}>
+                          {country.name} ({country.dial})
+                        </option>
+                      ))}
+                    </select>
+                    <Icon name="chevron" />
                   </div>
+                  <input
+                    id={phoneId}
+                    type="tel"
+                    name="phone"
+                    autoComplete="tel-national"
+                    dir="ltr"
+                    disabled={submitting}
+                    placeholder="50 000 0000"
+                    value={phone}
+                    aria-invalid={Boolean(errors.phone)}
+                    onChange={(event) => {
+                      setPhone(event.target.value);
+                      if (errors.phone) setErrors((prev) => ({ ...prev, phone: undefined }));
+                    }}
+                  />
+                </div>
+                {errors.phone && <p className="contact-error" role="alert">{errors.phone}</p>}
+              </div>
+
+              <div className="contact-field">
+                <div className="contact-label-row">
+                  <label htmlFor={messageId}>تفاصيل الرسالة</label>
+                  <span className="contact-char-count" aria-hidden="true">
+                    <bdi>{message.length}</bdi> / <bdi>{MAX_CONTACT_MESSAGE_LENGTH}</bdi>
+                  </span>
+                </div>
+                <textarea
+                  id={messageId}
+                  name="message"
+                  rows={4}
+                  maxLength={MAX_CONTACT_MESSAGE_LENGTH}
+                  required
+                  disabled={submitting}
+                  placeholder="اكتب رسالتك أو استفسارك العلمي هنا بوضوح…"
+                  value={message}
+                  aria-invalid={Boolean(errors.message)}
+                  onChange={(event) => {
+                    setMessage(event.target.value);
+                    if (errors.message) setErrors((prev) => ({ ...prev, message: undefined }));
+                  }}
+                />
+                <span className="contact-char-bar" aria-hidden="true">
+                  <i style={{ width: `${charPercent}%` }} />
+                </span>
+                {errors.message && <p className="contact-error" role="alert">{errors.message}</p>}
+              </div>
+
+              <div className="contact-submit-row">
+                <button type="submit" className="contact-submit" disabled={submitting}>
+                  <span>{submitting ? 'جارٍ الإرسال…' : 'إرسال الرسالة'}</span>
+                  <Icon name="arrow" />
+                </button>
+                <p className="contact-privacy-note">
+                  تُستخدم بياناتك للرد على رسالتك فقط ولا تُشارك مع أي طرف خارجي.
+                </p>
+              </div>
+
+              {hasDirectContact && (
+                <p className="contact-dialog-channels">
                   {contactInfo.emailValue && (
-                    <div className="contact-info-item">
-                      <span className="contact-info-label">{contactInfo.emailLabel}</span>
-                      <a href={`mailto:${contactInfo.emailValue}`} className="contact-info-value" dir="ltr">
-                        {contactInfo.emailValue}
-                      </a>
-                    </div>
+                    <a href={`mailto:${contactInfo.emailValue}`} dir="ltr">{contactInfo.emailValue}</a>
                   )}
                   {contactInfo.phoneValue && (
-                    <div className="contact-info-item">
-                      <span className="contact-info-label">{contactInfo.phoneLabel}</span>
-                      <a
-                        href={`tel:${contactInfo.phoneValue.replace(/\s+/g, '')}`}
-                        className="contact-info-value"
-                        dir="ltr"
-                      >
-                        {contactInfo.phoneValue}
-                      </a>
-                    </div>
+                    <a href={`tel:${contactInfo.phoneValue.replace(/\s+/g, '')}`} dir="ltr">{contactInfo.phoneValue}</a>
                   )}
-                  {!hasDirectContact && (
-                    <div className="contact-info-item" style={{ gridColumn: '1 / -1' }}>
-                      <span className="contact-info-label">{contactInfo.directChannelLabel}</span>
-                      <span className="contact-info-value">{contactInfo.directChannelValue}</span>
-                    </div>
-                  )}
-                </div>
-              </figcaption>
-            </div>
-          </figure>
-
-          {/* RTL Column 2 (Left Side): Elevated Tactile Editorial Contact Card */}
-          <div className="contact-form-col">
-            <div className="contact-form-card">
-              <header className="contact-header contact-reveal" style={{ '--reveal-index': 0 } as CSSProperties}>
-                <p className="contact-eyebrow">تواصل معنا</p>
-                <h2 id="contact-title">راسل إدارة الأرشيف</h2>
-                <p className="contact-lead">
-                  للاستفسارات العلمية، أو طلبات المراجع والنسخ الموثّقة، أو المساهمة في حفظ تراث الشيخ رحمه الله.
                 </p>
-              </header>
-
-              {submittedRef !== null ? (
-                <div className="contact-success contact-reveal" role="status" style={{ '--reveal-index': 1 } as CSSProperties}>
-                  <span className="contact-success-mark" aria-hidden="true">
-                    <span className="contact-diamond" />
-                  </span>
-                  <h3>شكرًا لتواصلك مع الأرشيف الرقمي</h3>
-                  <p>
-                    تم استلام رسالتك في تصنيف <strong>«{category}»</strong> بنجاح. سيتولى فريق الأرشيف مراجعتها
-                    والتواصل معك عبر البريد <bdi dir="ltr">{email}</bdi>.
-                  </p>
-                  {submittedRef && (
-                    <p className="contact-ref-pill">
-                      رقم المرجع: <bdi dir="ltr">{submittedRef}</bdi>
-                    </p>
-                  )}
-                  <button type="button" className="contact-secondary-btn" onClick={resetForm}>
-                    إرسال رسالة جديدة
-                  </button>
-                </div>
-              ) : (
-                <form
-                  className="contact-form contact-reveal"
-                  style={{ '--reveal-index': 1 } as CSSProperties}
-                  noValidate
-                  onSubmit={handleSubmit}
-                >
-                  {/* Invisible honeypot field */}
-                  <div className="contact-honeypot" aria-hidden="true">
-                    <label htmlFor={honeypotId}>الموقع الإلكتروني</label>
-                    <input
-                      id={honeypotId}
-                      type="text"
-                      name="website"
-                      tabIndex={-1}
-                      autoComplete="off"
-                      value={website}
-                      onChange={(e) => setWebsite(e.target.value)}
-                    />
-                  </div>
-
-                  {submitError && (
-                    <p className="contact-form-alert" role="alert">
-                      {submitError}
-                    </p>
-                  )}
-
-                  {/* Interactive Category Chips (One-Tap Selection) */}
-                  <div className="contact-field">
-                    <span className="contact-field-legend" id="contact-category-legend">
-                      موضوع الرسالة
-                    </span>
-                    <div
-                      className="contact-category-chips"
-                      role="radiogroup"
-                      aria-labelledby="contact-category-legend"
-                    >
-                      {contactCategories.map((item) => {
-                        const selected = category === item;
-                        return (
-                          <button
-                            key={item}
-                            type="button"
-                            role="radio"
-                            aria-checked={selected}
-                            disabled={submitting}
-                            className={`contact-cat-chip${selected ? ' is-selected' : ''}`}
-                            onClick={() => setCategory(item)}
-                          >
-                            {item}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  <div className="contact-field-pair">
-                    <div className="contact-field">
-                      <label htmlFor={nameId}>الاسم الكامل</label>
-                      <input
-                        id={nameId}
-                        type="text"
-                        name="name"
-                        autoComplete="name"
-                        required
-                        disabled={submitting}
-                        placeholder="الاسم الثلاثي أو الكامل"
-                        value={name}
-                        aria-invalid={Boolean(errors.name)}
-                        onChange={(e) => {
-                          setName(e.target.value);
-                          if (errors.name) setErrors((prev) => ({ ...prev, name: undefined }));
-                        }}
-                      />
-                      {errors.name && <p className="contact-error" role="alert">{errors.name}</p>}
-                    </div>
-
-                    <div className="contact-field">
-                      <label htmlFor={emailId}>البريد الإلكتروني</label>
-                      <input
-                        id={emailId}
-                        type="email"
-                        name="email"
-                        autoComplete="email"
-                        dir="ltr"
-                        required
-                        disabled={submitting}
-                        placeholder="name@example.com"
-                        value={email}
-                        aria-invalid={Boolean(errors.email)}
-                        onChange={(e) => {
-                          setEmail(e.target.value);
-                          if (errors.email) setErrors((prev) => ({ ...prev, email: undefined }));
-                        }}
-                      />
-                      {errors.email && <p className="contact-error" role="alert">{errors.email}</p>}
-                    </div>
-                  </div>
-
-                  {/* Phone Number with Country Dialing-Code Selector */}
-                  <div className="contact-field">
-                    <label htmlFor={phoneId}>
-                      رقم الهاتف <span className="contact-optional">(اختياري)</span>
-                    </label>
-                    <div className="contact-phone-row">
-                      <div className="contact-dial-wrap">
-                        <select
-                          id={codeId}
-                          aria-label="رمز الدولة"
-                          disabled={submitting}
-                          value={dialCode}
-                          onChange={(e) => setDialCode(e.target.value)}
-                        >
-                          {countryDialCodes.map((country) => (
-                            <option key={country.iso} value={country.dial}>
-                              {country.name} ({country.dial})
-                            </option>
-                          ))}
-                        </select>
-                        <Icon name="chevron" />
-                      </div>
-                      <input
-                        id={phoneId}
-                        type="tel"
-                        name="phone"
-                        autoComplete="tel-national"
-                        dir="ltr"
-                        disabled={submitting}
-                        placeholder="50 000 0000"
-                        value={phone}
-                        aria-invalid={Boolean(errors.phone)}
-                        onChange={(e) => {
-                          setPhone(e.target.value);
-                          if (errors.phone) setErrors((prev) => ({ ...prev, phone: undefined }));
-                        }}
-                      />
-                    </div>
-                    {errors.phone && <p className="contact-error" role="alert">{errors.phone}</p>}
-                  </div>
-
-                  {/* Message Details with Live Progress Bar */}
-                  <div className="contact-field">
-                    <div className="contact-label-row">
-                      <label htmlFor={messageId}>تفاصيل الرسالة</label>
-                      <span className="contact-char-count" aria-hidden="true">
-                        <bdi>{message.length}</bdi> / <bdi>{MAX_CONTACT_MESSAGE_LENGTH}</bdi>
-                      </span>
-                    </div>
-                    <textarea
-                      id={messageId}
-                      name="message"
-                      rows={4}
-                      maxLength={MAX_CONTACT_MESSAGE_LENGTH}
-                      required
-                      disabled={submitting}
-                      placeholder="اكتب رسالتك أو استفسارك العلمي هنا بوضوح…"
-                      value={message}
-                      aria-invalid={Boolean(errors.message)}
-                      onChange={(e) => {
-                        setMessage(e.target.value);
-                        if (errors.message) setErrors((prev) => ({ ...prev, message: undefined }));
-                      }}
-                    />
-                    <span className="contact-char-bar" aria-hidden="true">
-                      <i style={{ width: `${charPercent}%` }} />
-                    </span>
-                    {errors.message && <p className="contact-error" role="alert">{errors.message}</p>}
-                  </div>
-
-                  <div className="contact-submit-row">
-                    <button type="submit" className="contact-submit" disabled={submitting}>
-                      <span>{submitting ? 'جارٍ الإرسال…' : 'إرسال الرسالة'}</span>
-                      <Icon name="arrow" />
-                    </button>
-                    <p className="contact-privacy-note">
-                      تُستخدم بياناتك للرد على رسالتك فقط ولا تُشارك مع أي طرف خارجي.
-                    </p>
-                  </div>
-                </form>
               )}
-            </div>
-          </div>
+            </form>
+          )}
         </div>
-      </div>
+      </dialog>
     </section>
   );
 }

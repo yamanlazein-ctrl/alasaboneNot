@@ -1,5 +1,5 @@
 import Head from 'next/head';
-import { memo, useCallback, useEffect, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { AboutSection, type AboutFrame } from '../components/about-section';
 import { AudioArchive, type AudioFrame } from '../components/audio-archive';
 import { BiographySheet } from '../components/biography-sheet';
@@ -25,6 +25,16 @@ const ScrollVideo = memo(VideoLibrarySection);
 const ScrollIndex = memo(DigitalIndexSection);
 const ScrollContact = memo(ContactSection);
 
+function subscribeDesktopPortrait(onChange: () => void) {
+  const media = window.matchMedia('(min-width: 768px)');
+  media.addEventListener('change', onChange);
+  return () => media.removeEventListener('change', onChange);
+}
+
+function desktopPortraitVisible() {
+  return window.matchMedia('(min-width: 768px)').matches;
+}
+
 const mosqueImages = {
   srcSet: '/images/mosque-800.webp 800w, /images/mosque-1200.webp 1200w, /images/mosque-1820.webp 1820w',
   sizes: '100vw',
@@ -42,6 +52,7 @@ export default function Home() {
     active: null,
   });
   const [sloganDone, setSloganDone] = useState(false);
+  const showPortrait = useSyncExternalStore(subscribeDesktopPortrait, desktopPortraitVisible, () => false);
   const [mediaPlayback] = useState(createMediaPlayback);
   const fatwas = useRef<FatwasFrame>(null);
   const audio = useRef<AudioFrame>(null);
@@ -236,7 +247,6 @@ export default function Home() {
         <meta name="twitter:title" content={pageTitle} />
         <meta name="twitter:description" content={pageDescription} />
         <meta name="twitter:image" content="/images/mosque.webp" />
-        <link rel="preload" as="image" imageSrcSet={portraitImages.srcSet} imageSizes={portraitImages.sizes} type="image/webp" fetchPriority="high" />
         <link rel="preload" as="image" imageSrcSet={mosqueImages.srcSet} imageSizes={mosqueImages.sizes} type="image/webp" fetchPriority="high" />
         <script
           type="application/ld+json"
@@ -258,8 +268,8 @@ export default function Home() {
             <div className="hero-stage">
               <div className="hero-copy" ref={copy}>
                 <h1 id="hero-title" tabIndex={-1}>
-                  <span className="hero-title-line"><span>الشيخ محمد علي</span></span>{' '}
-                  <span className="hero-title-line"><span>الصابوني</span></span>
+                  <span className="hero-title-line"><span>الشيخ محمد علي</span></span>
+                  <span className="hero-title-line hero-title-accent"><span>الصابوني</span></span>
                 </h1>
                 <div className="hero-title-ornament entrance-rise" aria-hidden="true">
                   <span className="hero-ornament-diamond" />
@@ -273,9 +283,11 @@ export default function Home() {
                 />
               </div>
               <div className="hero-portrait" ref={portrait}>
-                <div className="entrance-portrait">
-                  <img src="/images/portrait-760.webp" {...portraitImages} alt={siteName} width={1165} height={1350} loading="eager" decoding="async" fetchPriority="high" />
-                </div>
+                {showPortrait ? (
+                  <div className="entrance-portrait">
+                    <img src="/images/portrait-760.webp" {...portraitImages} alt={siteName} width={1165} height={1350} loading="eager" decoding="async" fetchPriority="high" />
+                  </div>
+                ) : null}
               </div>
             </div>
             <a className="scroll-cue" href="#about">

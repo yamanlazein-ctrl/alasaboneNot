@@ -73,7 +73,7 @@
 .fatwas:focus-within .fatwa-reveal {
   opacity: 1;
   transform: translate3d(0, 0, 0);
-  clip-path: inset(0 0 0 0);
+  clip-path: inset(0 0 -0.2em 0);
 }
 
 /* Centered scholarly reading-room hero */

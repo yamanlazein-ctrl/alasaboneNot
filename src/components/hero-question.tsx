@@ -1,6 +1,5 @@
 import { type CSSProperties, type FormEvent, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Radio, RadioGroup, RadioIndicator } from '@ui-sdk/react/radio';
 import { limitArchiveQuery, MAX_ARCHIVE_QUERY_LENGTH } from '../lib/arabic-search';
 import { searchHeroArchive, type HeroSearchResult } from '../lib/content';
 import { Icon } from './icon';
@@ -12,15 +11,6 @@ export const heroSuggestions = [
   'لمن تُصرف الزكاة',
   'من كنوز السنة',
 ] as const;
-
-const searchCategories = [
-  { value: 'all', label: 'الكل' },
-  { value: 'fatwa', label: 'الفتاوى' },
-  { value: 'book', label: 'الكتب' },
-  { value: 'audio', label: 'الصوتيات' },
-  { value: 'video', label: 'المرئيات' },
-] as const;
-type SearchCategory = typeof searchCategories[number]['value'];
 
 type SpeechSession = {
   lang: string;
@@ -47,17 +37,12 @@ export function HeroQuestion({
   const [open, setOpen] = useState(false);
   const [listening, setListening] = useState(false);
   const [status, setStatus] = useState('');
-  const [category, setCategory] = useState<SearchCategory>('all');
   const [activeResult, setActiveResult] = useState(-1);
   const input = useRef<HTMLInputElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const recognition = useRef<SpeechSession | null>(null);
   const skipNextFocusOpen = useRef(false);
-  const results = searchHeroArchive(query, 5).filter((item) => {
-    if (category === 'all') return true;
-    if (category === 'fatwa' || category === 'book') return item.kind === category;
-    return item.kind === 'section' && item.id === category;
-  });
+  const results = searchHeroArchive(query, 5);
 
   useEffect(() => () => {
     const session = recognition.current;
@@ -287,29 +272,6 @@ export function HeroQuestion({
             </div>
           </div>
         ), document.body)}
-      </div>
-
-      <div className="question-categories" aria-label="نوع المحتوى">
-        <span className="question-categories-label">ابحث في</span>
-        <RadioGroup
-          aria-label="نوع المحتوى"
-          value={category}
-          onValueChange={(value) => {
-            if (!value) return;
-            setCategory(value as SearchCategory);
-            setActiveResult(-1);
-            if (query.trim()) setOpen(true);
-          }}
-          className="question-category-list"
-          loop
-        >
-          {searchCategories.map((item) => (
-            <label key={item.value} className="question-category">
-              <Radio value={item.value}><RadioIndicator /></Radio>
-              <span>{item.label}</span>
-            </label>
-          ))}
-        </RadioGroup>
       </div>
 
       <div

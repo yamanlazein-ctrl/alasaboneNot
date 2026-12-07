@@ -86,7 +86,7 @@
   translate: 0 calc(20px * (1 - var(--enter)) - 42px * var(--exit));
   opacity: calc((.28 + .72 * var(--enter)) * (1 - var(--exit)));
 }
-.audio-heading > :first-child { clip-path: inset(0 -5px calc(32% * (1 - var(--enter)))); }
+.audio-heading > :first-child { clip-path: inset(0 -5px calc(32% * (1 - var(--enter)) - 0.2em)); }
 .audio-layout { display: grid; grid-template-columns: minmax(0, 1.23fr) minmax(0, 1fr); gap: clamp(22px, 4vw, 58px); margin-top: 24px; align-items: start; }
 .audio-feature {
   --enter: var(--audio-player-in, 1); --exit: var(--audio-player-out, 0);

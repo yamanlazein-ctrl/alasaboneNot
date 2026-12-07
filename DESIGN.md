@@ -20,8 +20,8 @@ Every section sits within one strict warm-charcoal / obsidian / warm-milk / parc
 | 4 | **Fatwas** (`#fatwas`) | `--surface-fatwas` | `#f5f3ed` + centered warm paper radial lift | High-luminance "Warm Milk" reading room breaking the dark stretch for long-form jurisprudence |
 | 5 | **Audio Library** (`#audio`) | `--surface-audio` | `#100f0d` + subtle bronze studio spotlight (`5%`) | Focused dark listening studio with warm charcoal tone, distinct from pure cinema black |
 | 6 | **Video Library** (`#video`) | `--surface-video` | `#060605` + top gradient bridge from `--surface-audio` | Deep cinema obsidian optimizing contrast for 16:9 video frames and playback controls |
-| 7 | **Digital Index** (`#digital-index`) | `--surface-index` | `#eee9de` + soft parchment radial highlight | Tactile "Warm Parchment" gallery surface, visibly warmer and richer than Fatwas' brighter milk |
-| 8 | **Contact** (`#contact`) | `--surface-contact` | `#0d0c0a` + subtle warm bronze glow (`4.5%`) | Architectural charcoal grounding the Kaaba photography and minimalist editorial form |
+| 7 | **Digital Index** (`#digital-index`) | `--surface-index` | `#eee9de` + soft parchment radial highlight | Tactile warm parchment surface. Each row reveals its image horizontally from the right as it is scrolled |
+| 8 | **Contact** (`#contact`) | `--surface-contact` | `#0d0c0a` beneath the full-bleed Kaaba photograph | Full-bleed Kaaba plate, editorial headline, and a dialog for the contact form |
 | 9 | **Footer** (`footer`) | `--surface-footer` | Gradient `#0d0c0a` → `#050504` | Quiet obsidian architectural conclusion with subtle oversized faded Arabic wordmark (`4.5%` ivory) |
 
 ### Core Palette Tokens (`src/styles/globals.css`)
@@ -52,13 +52,13 @@ The floating scrolled navbar (`width: min(92%, 1140px)`, `height: 64px`, `border
 
 ## 4. Unified Arabic Typography System
 
-Zero phantom or unregistered font families exist anywhere in CSS. Two self-hosted / preloaded families govern the entire archive:
+Zero phantom or unregistered font families exist anywhere in CSS. One self-hosted family, Thmanyah Sans, is exposed as `--font-thmanyah` and shared by `--font-display` and `--font-body`. Fallback: `Arial, sans-serif`. Available weights: 300, 400, 500, 700, and 900; weight 600 uses the Bold file.
 
-- **Display Headings (`--font-display`):** `"Markazi Text", Georgia, serif` (weight `600`)
-  - Hero `<h1>`: `clamp(54px, 5.2vw, 88px)` / `1.28`
+- **Display Headings (`--font-display`):** `var(--font-thmanyah)` (weight `600`)
+  - Hero `<h1>`: `clamp(54px, 5.2vw, 86px)` / `1.05`, with «الصابوني» in `--gold-soft`
   - Primary section `<h2>`: `clamp(38px, 4.6vw, 78px)` / `1.14–1.28`
   - Card & modal headings: `clamp(22px, 2.8vw, 42px)` / `1.2–1.35`
-- **Body, Navigation & Controls (`--font-body`):** `"IBM Plex Sans Arabic", Arial, sans-serif` (`400 / 500 / 600`)
+- **Body, Navigation & Controls (`--font-body`):** `var(--font-thmanyah)` (`400 / 500 / 600`)
   - Body baseline: `16px` / `1.6`
   - Long-form Arabic scholarly prose: `17–19px` / `1.85–1.95`
   - Metadata, labels, chips: `12.5–15px`

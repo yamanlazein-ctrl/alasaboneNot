@@ -28,7 +28,7 @@ export const digitalIndexRows: readonly DigitalIndexRow[] = [
     imageWidth: 1600,
     imageHeight: 900,
     href: '#about',
-    objectPosition: '50% 35%',
+    objectPosition: '50% 38%',
   },
   {
     id: 'library',
@@ -41,7 +41,7 @@ export const digitalIndexRows: readonly DigitalIndexRow[] = [
     imageWidth: 1600,
     imageHeight: 1067,
     href: '#library',
-    objectPosition: '50% 50%',
+    objectPosition: '50% 46%',
   },
   {
     id: 'fatwas',
@@ -54,7 +54,7 @@ export const digitalIndexRows: readonly DigitalIndexRow[] = [
     imageWidth: 1600,
     imageHeight: 900,
     href: '#fatwas',
-    objectPosition: '72% 48%',
+    objectPosition: '50% 40%',
   },
   {
     id: 'audio',
@@ -67,7 +67,7 @@ export const digitalIndexRows: readonly DigitalIndexRow[] = [
     imageWidth: 1165,
     imageHeight: 1350,
     href: '#audio',
-    objectPosition: '50% 14%',
+    objectPosition: '50% 18%',
   },
   {
     id: 'video',
@@ -80,7 +80,7 @@ export const digitalIndexRows: readonly DigitalIndexRow[] = [
     imageWidth: 480,
     imageHeight: 360,
     href: '#video',
-    objectPosition: '50% 38%',
+    objectPosition: '50% 42%',
   },
   {
     id: 'contact',
@@ -93,6 +93,6 @@ export const digitalIndexRows: readonly DigitalIndexRow[] = [
     imageWidth: 1600,
     imageHeight: 1067,
     href: '#contact',
-    objectPosition: '50% 42%',
+    objectPosition: '50% 34%',
   },
 ];
