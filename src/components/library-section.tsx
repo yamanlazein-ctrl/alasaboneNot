@@ -120,26 +120,22 @@ export function LibrarySection({ ref }: { ref: Ref<LibraryFrame> }) {
         <p className="library-count">{libraryNumber.format(books.length)} مؤلّفاً</p>
       </header>
       <div className="library-tools">
-        <div className="library-tabs-block">
-          <RadioGroup
-            className="library-tabs"
-            aria-label="أبواب المكتبة"
-            aria-describedby="library-tabs-hint"
-            value={selectedBook.category}
-            onValueChange={selectCategory}
-          >
-            {categories.map((category, index) => (
-              <Radio key={category} value={category} aria-label={category}
-                onClick={() => {
-                  if (category === selectedBook.category && selected !== featured[index]) selectCategory(category);
-                }}>
-                {category}
-                <small aria-hidden="true">{libraryNumber.format(categoryTotals[index])}</small>
-              </Radio>
-            ))}
-          </RadioGroup>
-          <p id="library-tabs-hint" className="library-tabs-hint">يحدّد الباب وينتقل إلى أبرز مؤلّف فيه على الرف.</p>
-        </div>
+        <RadioGroup
+          className="library-tabs"
+          aria-label="أبواب المكتبة"
+          value={selectedBook.category}
+          onValueChange={selectCategory}
+        >
+          {categories.map((category, index) => (
+            <Radio key={category} value={category} aria-label={category}
+              onClick={() => {
+                if (category === selectedBook.category && selected !== featured[index]) selectCategory(category);
+              }}>
+              {category}
+              <small aria-hidden="true">{libraryNumber.format(categoryTotals[index])}</small>
+            </Radio>
+          ))}
+        </RadioGroup>
         <div className="library-search" data-expanded={searchOpen}>
           <Button className="library-search-trigger" ref={search} aria-expanded={searchOpen}
             aria-controls="library-search-panel" hidden={searchOpen} onClick={() => setSearchOpen(true)}>
